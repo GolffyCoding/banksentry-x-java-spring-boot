@@ -1,0 +1,68 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: banksentryx-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/banksentryx}
+    username: ${SPRING_DATASOURCE_USERNAME:banksentry}
+    password: ${SPRING_DATASOURCE_PASSWORD:banksentry_secret}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  task:
+    scheduling:
+      pool:
+        size: 4
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: Asia/Bangkok
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  jackson:
+    time-zone: Asia/Bangkok
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSXXX
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-jwt-secret-in-production-please-use-a-long-random-string}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    issuer: banksentryx
+  default-tenant: ${APP_DEFAULT_TENANT:tenant_demo}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  event-simulator:
+    enabled: ${APP_EVENT_SIMULATOR_ENABLED:true}
+    interval-ms: ${APP_EVENT_SIMULATOR_INTERVAL_MS:8000}
+  rule-engine:
+    interval-ms: ${APP_RULE_ENGINE_INTERVAL_MS:1000}
+  kill-switch: ${APP_KILL_SWITCH:false}
+
+logging:
+  level:
+    root: INFO
+    com.banksentryx: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
